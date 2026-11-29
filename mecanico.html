@@ -432,7 +432,6 @@ function encerrarTurno(){
   const J=jAberta();if(!J)return;const dia=diaItens(J.data),run=emAndamento(),t=totais(dia,run),av=[];
   if(dia.length&&t.T<600)av.push('O TOTAL APONTADO É '+fmt(t.T)+' H (MENOS DE 10 HORAS).');
   if(t.T>720)av.push('O TOTAL APONTADO É '+fmt(t.T)+' H (MAIS DE 12 HORAS).');
-  if(dia.length&&!dia.some(ehRefeicao))av.push('NÃO HÁ APONTAMENTO DE REFEIÇÃO.');
   const lc=lacunas(dia),sp=sobrep(dia);
   if(lc||sp){$('#modal').innerHTML=`<div class="fundo"><div class="modal"><h2>✕ NÃO É POSSÍVEL ENCERRAR</h2>
     ${lc?`<div class="alerta vm" style="font-size:13px">HÁ ${lc} INTERVALO(S) SEM APONTAMENTO. A JORNADA NÃO PODE TER BURACOS: O INÍCIO DE CADA ATIVIDADE TEM QUE SER O FIM DA ANTERIOR.</div>`:''}
