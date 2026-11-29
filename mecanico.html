@@ -399,7 +399,7 @@ function telaJornada(J){
     <button class="btn sec" style="margin-top:10px;padding:10px;font-size:12px" onclick="voltarCal()">↩ VOLTAR AO CALENDÁRIO</button></div>
   <div class="bloco"><h3>RESUMO DA JORNADA</h3><div class="tiles">${tiles(t)}</div>${alertas(dia).map(([c,x])=>`<div class="alerta ${c}">${x}</div>`).join('')}</div>
   <div class="bloco"><h3>APONTAMENTOS DA JORNADA</h3>
-  ${dia.length?dia.map(i=>`<div class="it${i.fim?'':' run'}"${ehRefeicao(i)?' style="border:2px solid #F2A900;background:rgba(242,169,0,.1);border-radius:10px;padding:9px 8px;margin:4px 0"':''}><span class="dot" style="background:${ehRefeicao(i)?'#F2A900':corCat(i.categoria)}"></span>
+  ${dia.length?dia.map(i=>`<div class="it${i.fim?'':' run'}"><span class="dot" style="background:${corCat(i.categoria)}"></span>
     <div class="t">${i.inicio}–${i.fim||'…'}<small>${i.fim?fmt(dur(i.inicio,i.fim)):'AGORA'}</small></div>
     <div class="a"><b>${esc(i.atividade)}</b>${i.frota||i.observacao||i.pendente?`<span>${i.frota?'FROTA '+esc(i.frota):''}${i.frota&&i.observacao?' · ':''}${esc(i.observacao||'')}${i.pendente?' <em class="pend">NÃO ENVIADO</em>':''}</span>`:''}</div>
     ${ed?`<button class="ic" onclick="abrirForm('${i.id}')">✎</button>${i===dia[dia.length-1]?`<button class="ic verm" onclick="excluirItem('${i.id}')">✕</button>`:'<span class="ic" style="visibility:hidden"></span>'}`:''}</div>`).join(''):'<div class="vazio">NENHUM APONTAMENTO AINDA.<br>TOQUE EM + NOVA ATIVIDADE.</div>'}
