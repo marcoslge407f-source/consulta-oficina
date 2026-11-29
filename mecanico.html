@@ -387,7 +387,7 @@ function tiles(t){const pc=v=>t.T?Math.round(v/t.T*100)+'%':'—',[fx,fc]=faixa(
   .map(([l,v,p,c])=>`<div class="tile" style="border-top-color:${c}"><div class="l">${l}</div><div class="v" ${l==='ÍNDICE'?`style="color:${c}"`:''}>${v}</div><div class="p">${p}</div></div>`).join('')}
 function lacunas(l){let n=0;for(let k=1;k<l.length;k++){const f=fimOrd(l[k-1]);if(f!==null&&ordem(l[k])>f)n++}return n}
 function sobrep(l){const iv=l.filter(i=>i.fim).map(i=>{const a=ordem(i);return[a,a+dur(i.inicio,i.fim)]}).sort((a,b)=>a[0]-b[0]);let n=0;for(let k=1;k<iv.length;k++)if(iv[k][0]<iv[k-1][1])n++;return n}
-function alertas(l){const a=[];if(!l.length)return a;if(!l.some(ehRefeicao))a.push(['am','⚠ REFEIÇÃO AINDA NÃO APONTADA']);const lc=lacunas(l);if(lc)a.push(['vm','⚠ '+lc+' INTERVALO(S) SEM APONTAMENTO']);const s=sobrep(l);if(s)a.push(['vm','⚠ '+s+' HORÁRIO(S) SOBREPOSTO(S)']);return a}
+function alertas(l){const a=[];if(!l.length)return a;const s=sobrep(l);if(s)a.push(['vm','⚠ '+s+' HORÁRIO(S) SOBREPOSTO(S)']);return a}
 function telaJornada(J){
   REF=refDe(J);const ed=J.status==='ABERTA',dia=diaItens(J.data),run=emAndamento(),t=totais(dia,run);
   $('#btnNova').classList.toggle('oculto',!ed);
