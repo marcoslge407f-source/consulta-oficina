@@ -1166,10 +1166,6 @@ function detMec(nome, dia, trocar) {
     '<div class="dm-jr"><div><span>INÍCIO</span><b>' + ini + '</b></div><div><span>FIM</span><b>' + fim + '</b></div><div><span>APONTADO</span><b>' + hhmm(t) + ' H</b></div><div class="dm-pd ' + fcl + '"><span>PRODUTIVIDADE</span><b>' + prodD + '%</b><i>' + fx + '</i></div></div>' +
     '</div>';
   // distribuição
-  const mxc = Math.max(v.t, v.p, v.i) || 1;
-  h += '<div class="bloco"><h3>DISTRIBUIÇÃO DA JORNADA</h3><div class="dm-col">' +
-    ['t', 'p', 'i'].map(k => '<div class="c"><div class="pc">' + pc(k) + '%</div><div class="hv">' + hhmm(v[k]) + ' H</div><div class="b" style="height:' + Math.max(v[k] ? 6 : 0, Math.round(v[k] / mxc * 110)) + 'px;background:' + CAT[k][1] + '"></div><div class="lb">' + CAT[k][0].replace(' (O.S.)', '<br>(O.S.)').replace('PARADA ', 'PARADA<br>') + '</div></div>').join('') +
-    '</div>' + (span > t + 5 ? '<div class="dm-aviso">' + hhmm(span - t) + ' H SEM APONTAMENTO ENTRE ' + ini + ' E ' + fim + '</div>' : '') + '</div>';
   // linha do tempo
   h += '<div class="bloco"><h3>LINHA DO TEMPO · ' + aps.length + ' APONTAMENTO' + (aps.length > 1 ? 'S' : '') + '</h3><div class="dm-tl">';
   aps.forEach((a, n) => {
