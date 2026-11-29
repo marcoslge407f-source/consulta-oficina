@@ -1187,7 +1187,8 @@ async function compartilharMec(nome, setor, dia) {
   const cab = document.createElement('div'); cab.className = 'capCab';
   cab.innerHTML = '<div><b>JORNADA ' + dataBR(dia) + '</b><span>' + SEMANA[new Date(dia + 'T12:00:00').getDay()] + '</span></div><em>USINA GRANELLI<br>PCM AUTOMOTIVO</em>';
   el.prepend(cab); el.classList.add('capturando');
-  const fim = () => { cab.remove(); el.classList.remove('capturando'); };
+  const esc2 = [...el.querySelectorAll('.bloco')].filter(b => b.querySelector('.dm-col,.dm-ra')); esc2.forEach(b => b.style.display = 'none');
+  const fim = () => { cab.remove(); el.classList.remove('capturando'); esc2.forEach(b => b.style.display = ''); };
   try {
     await carregaH2I();
     const fundo = getComputedStyle(document.body).backgroundColor || '#F4F7FA';
