@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1565C0">
+<meta name="theme-color" content="#0D47A1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PCM">
 <link rel="manifest" href="manifest.webmanifest">
@@ -23,7 +23,7 @@
   --azul:#1565C0; --azul-esc:#0D47A1; --verde:#2E9D4A; --verde-esc:#1B7A35;
   --vermelho:#D32F2F; --amarelo:#F2A900; --cinza:#6B7785; --linha:#E3E8EE;
   --fundo:#F4F7FA; --texto:#1C2733; --card:#fff;
-  --grad:linear-gradient(135deg,#1565C0 0%,#1E88A8 50%,#2E9D4A 100%);
+  --grad:linear-gradient(#0D47A1,#0D47A1);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -52,7 +52,7 @@ button{cursor:pointer}
 .nav button.ativo svg{stroke:var(--azul)}
 
 .hero{position:relative;background:#fff;border-radius:16px;overflow:hidden;padding:22px 18px 20px 26px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
-.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#1565C0,#2E9D4A)}
+.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:#0D47A1}
 .hero .marca{font-size:12px;font-weight:800;color:var(--azul);letter-spacing:1px}
 .hero h2{font-size:24px;font-weight:900;margin-top:4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{font-size:11px;color:var(--cinza);font-weight:600;margin-top:2px;letter-spacing:.4px}
@@ -270,7 +270,7 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .fr-k .ab b{color:var(--vermelho)} .fr-k .en b{color:var(--verde)}
 .dm-tg em.fr-lk{cursor:pointer;color:var(--azul)!important;border-color:var(--azul)!important}
 /* ===== INÍCIO ===== */
-.ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#0D47A1 0%,#1565C0 38%,#1E88A8 68%,#2E9D4A 100%);box-shadow:0 10px 24px rgba(13,71,161,.22)}
+.ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:#0D47A1;box-shadow:0 10px 24px rgba(13,71,161,.22)}
 .ini-agua{position:absolute;right:-34px;top:-22px;width:190px;height:190px;opacity:.16;filter:brightness(0) invert(1);pointer-events:none}
 .ini-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
 .ini-marca{font-size:10px;font-weight:900;letter-spacing:2.2px;opacity:.9}
@@ -388,7 +388,7 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .ic.az{background:#E3EEFB;color:#1565C0}.ic.vd{background:#E7F5EA;color:#2E9D4A}.ic.am{background:#FFF6DC;color:#B07A00}.ic.vm{background:#FDECEA;color:#D32F2F}.ic.rx{background:#EEE8FA;color:#6A1B9A}
 .bd-ch .btn{width:auto;padding:8px 14px;font-size:11px}
 .bd-hero{position:relative;overflow:hidden;border-radius:20px;background:#fff;border:1.5px solid var(--linha);box-shadow:0 4px 18px rgba(16,42,67,.06);padding:20px 22px 20px 30px;display:flex;align-items:center;gap:18px;margin-bottom:14px}
-.bd-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#1565C0,#2E9D4A)}
+.bd-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:#0D47A1}
 .bd-hero .sel{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;flex:0 0 58px;box-shadow:0 0 0 6px rgba(46,157,74,.15)}
 .bd-hero .sel.vd{background:var(--verde)}.bd-hero .sel.am{background:var(--amarelo);box-shadow:0 0 0 6px rgba(242,169,0,.18)}
 .bd-hero .tt{flex:1;min-width:0}
@@ -475,7 +475,7 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .tema svg{width:16px;height:16px}
 html.escuro{color-scheme:dark;--fundo:#0F1720;--texto:#E6EDF3;--cinza:#94A3B3;--linha:#2A3644;--card:#17212C;--azul:#5AA2F0;--vermelho:#EF5350}
 html.escuro body{background:var(--fundo)}
-html.escuro .topo{background:linear-gradient(135deg,#0D3B7A 0%,#13606F 50%,#1B6B33 100%)}
+html.escuro .topo{background:#0B2F66}
 html.escuro .kpi,html.escuro .bloco,html.escuro .card,html.escuro .mec,html.escuro .hero,html.escuro .nav,html.escuro .busca,html.escuro .chip,html.escuro .dia button,html.escuro .btn.sec{background-color:var(--card)}
 html.escuro .chip.ativo{background-color:var(--azul);color:#0F1720}
 html.escuro .busca{color:var(--texto);border-color:var(--linha)}
@@ -1937,7 +1937,7 @@ const SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.
 function aplicarTema(t) {
   document.documentElement.classList.toggle('escuro', t === 'escuro');
   $('#tema').innerHTML = t === 'escuro' ? SOL : LUA;
-  document.querySelector('meta[name=theme-color]').content = t === 'escuro' ? '#0D3B7A' : '#1565C0';
+  document.querySelector('meta[name=theme-color]').content = t === 'escuro' ? '#0B2F66' : '#0D47A1';
   const fm = document.getElementById('fmec'); if (fm && fm.contentWindow) fm.contentWindow.postMessage('tema', '*');
 }
 function alternarTema() {

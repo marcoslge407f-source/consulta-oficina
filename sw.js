@@ -1,5 +1,5 @@
 // SERVICE WORKER - CONSULTA OFICINA (funciona sem internet)
-const CACHE = 'consulta-oficina-v5';
+const CACHE = 'consulta-oficina-v6';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './mecanico.html'];
 
 self.addEventListener('install', e => {
