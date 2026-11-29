@@ -69,9 +69,9 @@ html.escuro .calD.livre{background:#3D3000;color:#FFD54F} html.escuro .calD.aber
 .jRot{font-size:9px;font-weight:800;color:var(--cinza);letter-spacing:1px}
 .jData{font-size:19px;font-weight:900}
 .tag{display:inline-block;font-size:10px;font-weight:900;border-radius:8px;padding:4px 8px;color:#fff}
-.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .tile{border-radius:10px;padding:7px 3px;text-align:center;background:var(--fundo);border-top:3px solid var(--linha)}
-.tile .l{font-size:7.5px;font-weight:800;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .l{font-size:8.5px;font-weight:800;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .v{font-size:13px;font-weight:900;margin-top:2px}
 .tile .p{font-size:8px;font-weight:800;color:var(--cinza)}
 .alerta{border-radius:10px;padding:8px 10px;font-size:10.5px;font-weight:800;margin-top:8px}
@@ -383,7 +383,7 @@ function voltarCal(){JSEL=null;render();scrollTo(0,0)}
 /* ---------- jornada ---------- */
 function totais(l,run){const t={P:0,I:0,R:0,T:0};l.forEach(i=>{const m=i.fim?dur(i.inicio,i.fim):(run&&run.id===i.id?decorrido(i.inicio):0);if(i.categoria==='IMPRODUTIVO'&&!ehRefeicao(i))t.I+=m;else t.P+=m;if(ehRefeicao(i))t.R+=m;t.T+=m});t.pc=t.T?Math.round(t.P/t.T*100):0;return t}
 function tiles(t){const pc=v=>t.T?Math.round(v/t.T*100)+'%':'—',[fx,fc]=faixa(t.pc);
-  return[['PRODUTIVO',fmt(t.P),pc(t.P),'#2E9D4A'],['IMPRODUTIVO',fmt(t.I),pc(t.I),'#D32F2F'],['REFEIÇÃO',fmt(t.R),t.R?'NO PRODUTIVO':'','#F2A900'],['TOTAL',fmt(t.T),'','#1565C0'],['ÍNDICE',t.T?t.pc+'%':'—',t.T?fx:'',fc]]
+  return[['PRODUTIVO',fmt(t.P),pc(t.P),'#2E9D4A'],['IMPRODUTIVO',fmt(t.I),pc(t.I),'#D32F2F'],['TOTAL',fmt(t.T),'','#1565C0'],['ÍNDICE',t.T?t.pc+'%':'—',t.T?fx:'',fc]]
   .map(([l,v,p,c])=>`<div class="tile" style="border-top-color:${c}"><div class="l">${l}</div><div class="v" ${l==='ÍNDICE'?`style="color:${c}"`:''}>${v}</div><div class="p">${p}</div></div>`).join('')}
 function lacunas(l){let n=0;for(let k=1;k<l.length;k++){const f=fimOrd(l[k-1]);if(f!==null&&ordem(l[k])>f)n++}return n}
 function sobrep(l){const iv=l.filter(i=>i.fim).map(i=>{const a=ordem(i);return[a,a+dur(i.inicio,i.fim)]}).sort((a,b)=>a[0]-b[0]);let n=0;for(let k=1;k<iv.length;k++)if(iv[k][0]<iv[k-1][1])n++;return n}
