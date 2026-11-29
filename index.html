@@ -269,6 +269,11 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .fr-k b{display:block;font-size:24px;line-height:1.1;color:var(--azul)}
 .fr-k .ab b{color:var(--vermelho)} .fr-k .en b{color:var(--verde)}
 .dm-tg em.fr-lk{cursor:pointer;color:var(--azul)!important;border-color:var(--azul)!important}
+.btn-wpp{width:100%;border:0;border-radius:14px;background:#25D366;color:#fff;font-family:inherit;font-size:14px;font-weight:900;padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin:4px 0 10px;box-shadow:0 4px 12px rgba(37,211,102,.3)}
+.capturando{padding:14px!important;min-height:0!important}.capturando button,.capturando .dia{display:none!important}
+.capCab{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0D47A1;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.capCab b{display:block;font-size:15px;font-weight:900}.capCab span{display:block;font-size:10.5px;font-weight:800;opacity:.85;margin-top:2px}
+.capCab em{font-style:normal;font-size:9px;font-weight:900;text-align:right;opacity:.85;letter-spacing:.4px}
 /* ===== INÍCIO ===== */
 .ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:#0D47A1;box-shadow:0 10px 24px rgba(13,71,161,.22)}
 .ini-agua{position:absolute;right:-34px;top:-22px;width:190px;height:190px;opacity:.16;filter:brightness(0) invert(1);pointer-events:none}
@@ -1173,7 +1178,27 @@ function detMec(nome, dia, trocar) {
   const m = new Map(); aps.forEach(a => { const kk = a.MOTIVO || '–', o = m.get(kk) || { min: 0, n: 0, k: catAp(a) }; o.min += a.MIN || 0; o.n++; m.set(kk, o); });
   h += '<div class="bloco"><h3>RESUMO POR ATIVIDADE</h3>' + [...m.entries()].sort((a, b) => b[1].min - a[1].min).map(([kk, o]) =>
     '<div class="dm-ra"><i style="background:' + CAT[o.k][1] + '"></i><div class="n">' + esc(kk) + '</div><div class="h">' + hhmm(o.min) + ' H</div><div class="pc">' + (t ? Math.round(o.min / t * 100) : 0) + '%</div></div>').join('') + '</div>';
+  h += '<button class="btn-wpp" onclick="compartilharMec(\'' + esc(aps[0].NOME || nome) + '\',\'' + esc(aps[0].SETOR || '') + '\',\'' + dia + '\')"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>COMPARTILHAR NO WHATSAPP</button>';
   abrirDet('JORNADA · ' + nome, h, trocar);
+}
+function carregaH2I() { return window.htmlToImage ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = 'html-to-image.js'; s.onload = ok; s.onerror = () => er(new Error('NÃO FOI POSSÍVEL CARREGAR O GERADOR DE IMAGEM')); document.head.appendChild(s); }); }
+async function compartilharMec(nome, setor, dia) {
+  const el = document.querySelector('#det .pag'); if (!el) return;
+  const cab = document.createElement('div'); cab.className = 'capCab';
+  cab.innerHTML = '<div><b>JORNADA ' + dataBR(dia) + '</b><span>' + SEMANA[new Date(dia + 'T12:00:00').getDay()] + '</span></div><em>USINA GRANELLI<br>PCM AUTOMOTIVO</em>';
+  el.prepend(cab); el.classList.add('capturando');
+  const fim = () => { cab.remove(); el.classList.remove('capturando'); };
+  try {
+    await carregaH2I();
+    const fundo = getComputedStyle(document.body).backgroundColor || '#F4F7FA';
+    const blob = await htmlToImage.toBlob(el, { pixelRatio: 2, backgroundColor: fundo, skipFonts: true, width: el.offsetWidth, height: el.offsetHeight, style: { margin: '0' } });
+    fim();
+    const arq = 'JORNADA_' + nome.replace(/\s+/g, '_') + '_' + dia + '.png', file = new File([blob], arq, { type: 'image/png' });
+    const txt = 'JORNADA DE ' + nome + ' — ' + dataBR(dia);
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: txt, text: txt }); } catch (e) { if (e.name !== 'AbortError') throw e; } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'), 600);
+  } catch (e) { fim(); alert(e.message || 'ERRO AO GERAR A IMAGEM'); }
 }
 
 /* ================= DETALHE (tela cheia) ================= */
