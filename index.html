@@ -283,6 +283,36 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .capCab b{display:block;font-size:15px;font-weight:900}.capCab span{display:block;font-size:10.5px;font-weight:800;opacity:.85;margin-top:2px}
 .capCab em{font-style:normal;font-size:9px;font-weight:900;text-align:right;opacity:.85;letter-spacing:.4px}
 .jo-nm em.cop{font-style:normal;color:var(--cinza);font-weight:800}
+.fr-cab{position:relative}
+.fr-ft{position:absolute;top:12px;right:12px;border:0;background:#0D47A1;color:#fff;border-radius:22px;padding:7px 12px 7px 9px;display:flex;align-items:center;gap:5px;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:.4px;cursor:pointer;box-shadow:0 3px 10px rgba(13,71,161,.3)}
+.fr-ft svg{width:18px;height:18px}
+.ft-hero{position:relative;overflow:hidden;background:#0D47A1;color:#fff;border-radius:20px;padding:20px 18px 18px;margin-bottom:12px;box-shadow:0 8px 22px rgba(13,71,161,.25)}
+.ft-bg{position:absolute;right:-18px;bottom:-26px;width:170px;height:170px;opacity:.12;color:#fff}
+.ft-k{font-size:10px;font-weight:900;letter-spacing:1.6px;opacity:.75}
+.ft-fr{font-size:32px;font-weight:900;line-height:1.05;margin-top:4px}
+.ft-mm{font-size:13px;font-weight:800;opacity:.9;margin-top:4px}
+.ft-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative}
+.ft-chips span{background:rgba(255,255,255,.16);border-radius:20px;padding:5px 10px;font-size:10px;font-weight:900;letter-spacing:.3px}
+.ft-chips span.ok{background:#2E9D4A}.ft-chips span.no{background:#D32F2F}
+.ft-dup{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-bottom:12px;align-items:stretch}
+.ft-placa{background:#fff;border:2.5px solid #1C2733;border-radius:10px;overflow:hidden;min-width:132px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ft-placa .pb{background:#0D47A1;color:#fff;font-size:8px;font-weight:900;letter-spacing:2px;text-align:center;padding:3px 0}
+.ft-placa .pn{font-size:22px;font-weight:900;letter-spacing:2px;text-align:center;padding:8px 10px;color:#1C2733;font-family:"Arial Black",Arial,sans-serif}
+.ft-chassi{background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);min-width:0;display:flex;flex-direction:column;justify-content:center}
+.ft-chassi span{font-size:9.5px;font-weight:900;color:var(--cinza);letter-spacing:.5px}
+.ft-chassi b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:800;letter-spacing:1px;margin-top:3px;overflow-wrap:anywhere}
+.ft-sec{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ft-st{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:900;color:var(--azul);letter-spacing:.6px;margin-bottom:10px}
+.ft-st svg{width:28px;height:28px;padding:5px;border-radius:9px;background:rgba(21,101,192,.1);color:var(--azul)}
+.ft-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ft-l{background:var(--fundo);border-radius:10px;padding:9px 11px;min-width:0}
+.ft-l.w{grid-column:1/-1}
+.ft-l span{display:block;font-size:9.5px;font-weight:800;color:var(--cinza);letter-spacing:.3px}
+.ft-l b{display:block;font-size:13.5px;font-weight:900;margin-top:2px;overflow-wrap:anywhere}
+.ft-l b i{font-style:normal;color:var(--cinza);font-size:11px;font-weight:700}
+.ft-tq{display:flex;align-items:center;gap:14px}
+.ft-tq b{font-size:40px;font-weight:900;color:var(--azul-esc);line-height:1}
+.ft-tq span{font-size:10.5px;font-weight:800;color:var(--cinza);line-height:1.3}
 /* ===== INÍCIO ===== */
 .ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:#0D47A1;box-shadow:0 10px 24px rgba(13,71,161,.22)}
 .ini-agua{position:absolute;right:-34px;top:-22px;width:190px;height:190px;opacity:.16;filter:brightness(0) invert(1);pointer-events:none}
@@ -1038,7 +1068,7 @@ function detFrota(fr) {
   Object.assign(FRF, { fr, tipo: '', modo: 'SAFRA', safra: safras[0] || '', mes: ult.slice(0, 7), dia: ult, de: ult.slice(0, 8) + '01', ate: ult });
   const inf = [['FABRICANTE', f.FABRICANTE], ['MODELO', f.MODELO], ['PLACA', f.PLACA], ['CHASSI', f.CHASSI]].map(([r, v]) => [r, v == null || v === '' ? '–' : v]);
   abrirDet('FROTA ' + fr,
-    '<div class="fr-cab"><div class="fr-n">FROTA ' + esc(fr) + '</div>' + (f.FROTA ? '' : '<div class="fr-m">FROTA SEM CADASTRO</div>') +
+    '<div class="fr-cab">' + (f.FROTA ? '<button class="fr-ft" title="FICHA TÉCNICA" onclick="fichaFrota(\'' + esc(fr) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg><span>FICHA</span></button>' : '') + '<div class="fr-n">FROTA ' + esc(fr) + '</div>' + (f.FROTA ? '' : '<div class="fr-m">FROTA SEM CADASTRO</div>') +
       '<div class="fr-inf">' + inf.map(([r, v]) => '<div' + (r === 'CHASSI' || r === 'MODELO' ? ' class="lg"' : '') + '><span>' + r + '</span><b>' + esc(v) + '</b></div>').join('') + '</div></div>' +
     '<div class="bloco fr-box"><h3>ORDENS DE SERVIÇO</h3>' +
       '<div class="fr-lb">PERÍODO <small>PELA DATA DE ABERTURA</small></div><div class="fr-seg fr-mod">' +
@@ -1048,6 +1078,32 @@ function detFrota(fr) {
       '<div class="fr-k" id="frf-k"></div></div>' +
     '<div id="frf-lista"></div>');
   window.__frSafras = safras; frFil(); frLista();
+}
+const IC = {
+  id: '<path d="M4 6h16v12H4z"/><path d="M8 10h4M8 14h8"/>',
+  eq: '<path d="M2 16V8h11v8M13 11h4l4 4v1h-8"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  op: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  tq: '<path d="M7 3h7l3 3v15H7z"/><path d="M10 10h4M10 14h4"/>' };
+function fichaFrota(fr) {
+  const f = D.frotas.find(x => String(x.FROTA) === String(fr)); if (!f) return;
+  const v = x => (x == null || x === '') ? '' : String(x);
+  const ano = parseInt(v(f.FABRICACAO), 10), idade = ano > 1900 ? new Date().getFullYear() - ano : null;
+  const sit = v(f.SITUACAO), ativa = /ATIV/.test(sit) && !/INATIV/.test(sit);
+  const linha = (r, x, cls) => '<div class="ft-l' + (cls ? ' ' + cls : '') + '"><span>' + r + '</span><b>' + (v(x) ? esc(v(x)) : '<i>NÃO INFORMADO</i>') + '</b></div>';
+  const sec = (ic, t, corpo) => '<div class="ft-sec"><div class="ft-st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[ic] + '</svg>' + t + '</div>' + corpo + '</div>';
+  const placa = v(f.PLACA);
+  abrirDet('FICHA TÉCNICA · FROTA ' + fr,
+    '<div class="ft-hero"><svg class="ft-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">' + IC.eq + '</svg>' +
+      '<div class="ft-k">FICHA TÉCNICA</div><div class="ft-fr">FROTA ' + esc(fr) + '</div>' +
+      '<div class="ft-mm">' + esc([v(f.FABRICANTE), v(f.MODELO)].filter(Boolean).join(' · ') || 'MODELO NÃO INFORMADO') + '</div>' +
+      '<div class="ft-chips">' + (sit ? '<span class="' + (ativa ? 'ok' : 'no') + '">● ' + esc(sit) + '</span>' : '') + (ano > 1900 ? '<span>ANO ' + ano + '</span>' : '') + (idade != null ? '<span>' + idade + (idade === 1 ? ' ANO' : ' ANOS') + ' DE USO</span>' : '') + (v(f.CLASSE) ? '<span>' + esc(v(f.CLASSE)) + '</span>' : '') + '</div></div>' +
+    (placa || v(f.CHASSI) ? '<div class="ft-dup">' +
+      (placa ? '<div class="ft-placa"><div class="pb">BRASIL</div><div class="pn">' + esc(placa) + '</div></div>' : '') +
+      (v(f.CHASSI) ? '<div class="ft-chassi"><span>CHASSI</span><b>' + esc(v(f.CHASSI)) + '</b></div>' : '') + '</div>' : '') +
+    sec('eq', 'EQUIPAMENTO', '<div class="ft-g">' + linha('FABRICANTE', f.FABRICANTE) + linha('MODELO', f.MODELO) + linha('CLASSE', f.CLASSE) + linha('SUBCLASSE', f.SUBCLASSE) + '</div>') +
+    sec('op', 'OPERAÇÃO', '<div class="ft-g">' + linha('OPERAÇÃO', f.OPERACAO) + linha('SUBOPERAÇÃO', f.SUBOPERACAO) + linha('AGRUPAMENTO', f.AGRUPAMENTO) + linha('PROJETO', f.PROJETO) + '</div>') +
+    sec('id', 'IDENTIFICAÇÃO', '<div class="ft-g">' + linha('PLACA', f.PLACA) + linha('ANO DE FABRICAÇÃO', f.FABRICACAO) + linha('PROPRIETÁRIO', f.PROPRIETARIO) + linha('SITUAÇÃO', f.SITUACAO) + linha('CHASSI', f.CHASSI, 'w') + '</div>') +
+    sec('tq', 'CAPACIDADE', '<div class="ft-tq"><b>' + (v(f.TANQUE) ? esc(v(f.TANQUE)) : '–') + '</b><span>LITROS<br>NO TANQUE DE COMBUSTÍVEL</span></div>'));
 }
 function frModo(m) { FRF.modo = m; document.querySelectorAll('.fr-mod button').forEach(b => b.classList.toggle('ativo', b.dataset.m === m)); frFil(); frLista(); }
 function frFil() {
