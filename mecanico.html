@@ -124,6 +124,7 @@ html.escuro .alerta.am{background:#3D3000;color:#FFD54F} html.escuro .alerta.vm{
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C2733;color:#fff;padding:11px 16px;border-radius:12px;font-weight:800;font-size:11.5px;z-index:15;max-width:90%;pointer-events:none}
 .btn.wpp{margin-top:10px;background:#25D366!important;display:flex;align-items:center;justify-content:center;gap:8px}
 .capturando{padding:14px!important;min-height:0!important}.capturando button{display:none!important}
+.copPor{font-size:10.5px;font-weight:800;color:var(--cinza);margin-top:6px;letter-spacing:.3px}
 .capCab{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0D47A1;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .capCab b{display:block;font-size:15px;font-weight:900}.capCab span{display:block;font-size:10.5px;font-weight:800;opacity:.85;margin-top:2px}
 .capCab em{font-style:normal;font-size:9px;font-weight:900;text-align:right;opacity:.85;letter-spacing:.4px}
@@ -315,7 +316,7 @@ async function sincronizar(puxar=true){
     if(puxar){
       const sj=await rpc('listar_jornadas',{p_token:U.token,p_de:addDias(hoje(),-30),p_ate:addDias(hoje(),1),p_mecanico:null})||[];
       const minhas=sj.filter(j=>j.mecanico_id===U.id),pendJ=JORN.filter(j=>j.pendente);
-      JORN=[...minhas.map(j=>{const lp=j.status==='ABERTA'&&pendJ.find(p=>p.data===j.data);return lp?{...lp,recusa_motivo:j.recusa_motivo}:{id:j.id,mecanico_id:j.mecanico_id,data:j.data,status:j.status,aberta_em:j.aberta_em,encerrada_em:j.encerrada_em,recusa_motivo:j.recusa_motivo}}),...pendJ.filter(p=>!minhas.some(j=>j.data===p.data))];salvarJ();
+      JORN=[...minhas.map(j=>{const lp=j.status==='ABERTA'&&pendJ.find(p=>p.data===j.data);return lp?{...lp,recusa_motivo:j.recusa_motivo,copiado_por:j.copiado_por}:{id:j.id,mecanico_id:j.mecanico_id,data:j.data,status:j.status,aberta_em:j.aberta_em,encerrada_em:j.encerrada_em,recusa_motivo:j.recusa_motivo,copiado_por:j.copiado_por}}),...pendJ.filter(p=>!minhas.some(j=>j.data===p.data))];salvarJ();
       const srv=await rpc('listar_apontamentos',{p_token:U.token,p_de:addDias(hoje(),-10),p_ate:addDias(hoje(),1),p_mecanico:null})||[];
       const loc=new Map(ITENS.filter(i=>i.pendente).map(i=>[i.id,i]));
       const novos=srv.filter(s=>s.mecanico_id===U.id&&!s.excluido).map(s=>loc.get(s.id)||limpa(s));
@@ -392,6 +393,7 @@ function telaJornada(J){
   $('#btnNova').classList.toggle('oculto',!ed);
   $('#tela').innerHTML=`<div class="bloco"><div class="jLin"><div><div class="jRot">JORNADA</div><div class="jData">${dataBR(J.data)}</div></div>
     <div style="text-align:right"><span class="tag" style="background:${COR_J[J.status]||'#78909C'}">${J.status}</span><div class="jRot" style="margin-top:4px">${J.encerrada_em?'ENCERRADA ÀS '+horaDe(J.encerrada_em):'DESDE '+horaDe(J.aberta_em)}</div></div></div>
+    ${J.copiado_por?`<div class="copPor">⧉ COPIADA POR ${esc(J.copiado_por)}</div>`:''}
     ${ed?'':'<div class="alerta am">SOMENTE VISUALIZAÇÃO. PARA CORRIGIR, FALE COM O ANALISTA.</div>'}
     ${ed&&J.recusa_motivo?`<div class="alerta vm">✕ JORNADA RECUSADA PELO ANALISTA: ${esc(J.recusa_motivo)}<br>CORRIJA OS APONTAMENTOS E FAÇA O ENCERRAMENTO DE TURNO DE NOVO.</div>`:''}
     <button class="btn sec" style="margin-top:10px;padding:10px;font-size:12px" onclick="voltarCal()">↩ VOLTAR AO CALENDÁRIO</button></div>
@@ -431,6 +433,11 @@ function encerrarTurno(){
   if(dia.length&&t.T<600)av.push('O TOTAL APONTADO É '+fmt(t.T)+' H (MENOS DE 10 HORAS).');
   if(t.T>720)av.push('O TOTAL APONTADO É '+fmt(t.T)+' H (MAIS DE 12 HORAS).');
   if(dia.length&&!dia.some(ehRefeicao))av.push('NÃO HÁ APONTAMENTO DE REFEIÇÃO.');
+  const lc=lacunas(dia),sp=sobrep(dia);
+  if(lc||sp){$('#modal').innerHTML=`<div class="fundo"><div class="modal"><h2>✕ NÃO É POSSÍVEL ENCERRAR</h2>
+    ${lc?`<div class="alerta vm" style="font-size:13px">HÁ ${lc} INTERVALO(S) SEM APONTAMENTO. A JORNADA NÃO PODE TER BURACOS: O INÍCIO DE CADA ATIVIDADE TEM QUE SER O FIM DA ANTERIOR.</div>`:''}
+    ${sp?`<div class="alerta vm" style="font-size:13px">HÁ ${sp} HORÁRIO(S) SOBREPOSTO(S).</div>`:''}
+    <button class="btn" style="margin-top:12px" onclick="fechar()">✎ CORRIGIR APONTAMENTOS</button></div></div>`;return}
   if(!av.length)return encerrarTurnoConf();
   $('#modal').innerHTML=`<div class="fundo"><div class="modal"><h2>⚠ ATENÇÃO ANTES DE ENCERRAR</h2>
   ${av.map(x=>`<div class="alerta am" style="font-size:13px">${x}</div>`).join('')}
@@ -566,6 +573,7 @@ function escolherFrota(fr){const i=$('#fFrota');if(i){i.value=fr;$('#fFrLista').
 function salvarForm(){
   const ini=$('#fIni').value,fim=$('#fFim').value,data=FORM.data,erro=t=>{$('#fMsg').textContent=t};
   {const o=ITENS.find(i=>i.id===FORM.id);if(o&&!ehUltimo(o)&&(ini!==o.inicio||(fim||'')!==(o.fim||'')))return erro('O HORÁRIO SÓ PODE SER ALTERADO NA ÚLTIMA ATIVIDADE')}
+  {const o=ITENS.find(i=>i.id===FORM.id);if(o&&ehUltimo(o)){const l=diaItens(o.data),pv=l[l.length-2];if(pv&&pv.fim&&ini!==pv.fim)return erro('A HORA DE INÍCIO TEM QUE SER '+pv.fim+' (FIM DA ATIVIDADE ANTERIOR) PARA NÃO FICAR BURACO')}}
   const a=ATIV.find(x=>nomeAtiv(x)===FORM.atividade),frota=up($('#fFrota').value);
   if(!FORM.atividade)return erro('ESCOLHA A ATIVIDADE');
   if(!ini)return erro('INFORME A HORA DE INÍCIO');

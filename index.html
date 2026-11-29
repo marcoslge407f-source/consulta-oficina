@@ -274,6 +274,7 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .capCab{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0D47A1;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .capCab b{display:block;font-size:15px;font-weight:900}.capCab span{display:block;font-size:10.5px;font-weight:800;opacity:.85;margin-top:2px}
 .capCab em{font-style:normal;font-size:9px;font-weight:900;text-align:right;opacity:.85;letter-spacing:.4px}
+.jo-nm em.cop{font-style:normal;color:var(--cinza);font-weight:800}
 /* ===== INÍCIO ===== */
 .ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:#0D47A1;box-shadow:0 10px 24px rgba(13,71,161,.22)}
 .ini-agua{position:absolute;right:-34px;top:-22px;width:190px;height:190px;opacity:.16;filter:brightness(0) invert(1);pointer-events:none}
@@ -1555,7 +1556,7 @@ function cardJo(j) {
   const dia = SEMANA[new Date(j.data + 'T12:00:00').getDay()];
   let h = `<div class="jo st-${stC}"><div class="jo-cab" onclick="togJo('${k}')">
     <div class="jo-dt"><b>${dataBR(j.data)}</b><span>${dia}</span></div>
-    <div class="jo-nm"><b>${esc(j.mec.nome)}</b><span>RE ${esc(j.mec.matricula)} · ${j.itens.length} APONTAMENTO(S)</span>
+    <div class="jo-nm"><b>${esc(j.mec.nome)}</b><span>RE ${esc(j.mec.matricula)} · ${j.itens.length} APONTAMENTO(S)${j.copiado_por ? ' · <em class="cop">⧉ COPIADA POR ' + esc(j.copiado_por) + '</em>' : ''}</span>
       <div class="jo-mini"><div>PRODUTIVO<i style="color:var(--verde)">${fmtA(t.P)}</i></div><div>IMPRODUTIVO<i style="color:var(--vermelho)">${fmtA(t.I)}</i></div><div>REFEIÇÃO<i style="color:var(--amarelo)">${fmtA(t.R)}</i></div><div>TOTAL<i style="color:var(--azul)">${fmtA(t.T)}</i></div><div>ÍNDICE<i>${t.T ? t.pc + '% · ' + fx : '—'}</i></div></div></div>
     <div class="jo-dir"><span class="tg ${stC}">${stN}</span>${j.st === 'AG' && j.recusa_motivo ? '<small>REENVIADA APÓS RECUSA</small>' : ''}<small>${sub}</small><small>${ab ? '▲ FECHAR' : '▼ VER APONTAMENTOS'}</small></div></div>`;
   if (ab) {
