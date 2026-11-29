@@ -1103,7 +1103,21 @@ function fichaFrota(fr) {
     sec('eq', 'EQUIPAMENTO', '<div class="ft-g">' + linha('FABRICANTE', f.FABRICANTE) + linha('MODELO', f.MODELO) + linha('CLASSE', f.CLASSE) + linha('SUBCLASSE', f.SUBCLASSE) + '</div>') +
     sec('op', 'OPERAÇÃO', '<div class="ft-g">' + linha('OPERAÇÃO', f.OPERACAO) + linha('SUBOPERAÇÃO', f.SUBOPERACAO) + linha('AGRUPAMENTO', f.AGRUPAMENTO) + linha('PROJETO', f.PROJETO) + '</div>') +
     sec('id', 'IDENTIFICAÇÃO', '<div class="ft-g">' + linha('PLACA', f.PLACA) + linha('ANO DE FABRICAÇÃO', f.FABRICACAO) + linha('PROPRIETÁRIO', f.PROPRIETARIO) + linha('SITUAÇÃO', f.SITUACAO) + linha('CHASSI', f.CHASSI, 'w') + '</div>') +
-    sec('tq', 'CAPACIDADE', '<div class="ft-tq"><b>' + (v(f.TANQUE) ? esc(v(f.TANQUE)) : '–') + '</b><span>LITROS<br>NO TANQUE DE COMBUSTÍVEL</span></div>'));
+    sec('tq', 'CAPACIDADE', '<div class="ft-tq"><b>' + (v(f.TANQUE) ? esc(v(f.TANQUE)) : '–') + '</b><span>LITROS<br>NO TANQUE DE COMBUSTÍVEL</span></div>'), false, "compartilharFicha('" + esc(fr) + "')");
+}
+async function compartilharFicha(fr) {
+  const el = document.querySelector('#det .pag'); if (!el) return;
+  el.classList.add('capturando'); const fim = () => el.classList.remove('capturando');
+  try {
+    await carregaH2I();
+    const fundo = getComputedStyle(document.body).backgroundColor || '#F4F7FA';
+    const blob = await htmlToImage.toBlob(el, { pixelRatio: 2, backgroundColor: fundo, skipFonts: true, width: el.offsetWidth, height: el.offsetHeight, style: { margin: '0' } });
+    fim();
+    const arq = 'FICHA_TECNICA_FROTA_' + fr + '.png', file = new File([blob], arq, { type: 'image/png' }), txt = 'FICHA TÉCNICA — FROTA ' + fr;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: txt, text: txt }); } catch (e) { if (e.name !== 'AbortError') throw e; } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'), 600);
+  } catch (e) { fim(); alert(e.message || 'ERRO AO GERAR A IMAGEM'); }
 }
 function frModo(m) { FRF.modo = m; document.querySelectorAll('.fr-mod button').forEach(b => b.classList.toggle('ativo', b.dataset.m === m)); frFil(); frLista(); }
 function frFil() {
