@@ -243,6 +243,19 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .dm-tg em.kt{background:#1B6B33!important;color:#fff!important}
 .dm-tg em.kp{background:#7CCB8A!important;color:#0F3D1E!important}
 .dm-tg em.ki{background:#D32F2F!important;color:#fff!important}
+.fr-cab{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:4px solid var(--verde)}
+.fr-n{font-size:20px;font-weight:900;color:var(--azul-esc)}
+.fr-m{font-size:12px;font-weight:800;color:var(--cinza);margin-top:2px}
+.fr-inf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.fr-inf div{background:var(--fundo);border-radius:10px;padding:7px 10px;min-width:0}
+.fr-inf span{display:block;font-size:9.5px;font-weight:800;color:var(--cinza);letter-spacing:.3px}
+.fr-inf b{display:block;font-size:12.5px;font-weight:900;margin-top:1px;overflow-wrap:anywhere}
+.fr-mod{margin-bottom:10px}.fr-mod .chip{cursor:pointer;font-size:11.5px;padding:8px 13px}
+.fr-mod .chip.ativo{background:var(--azul);border-color:var(--azul);color:#fff}
+.fr-fil .busca{width:100%}
+.fr-per{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fr-per label{font-size:10px;font-weight:900;color:var(--cinza);display:flex;flex-direction:column;gap:4px}
+.fr-k{margin-top:12px;grid-template-columns:repeat(3,1fr)!important}.fr-k .kpi{text-align:center;padding:10px 6px;background:var(--fundo);box-shadow:none}.fr-k .kpi .v{font-size:22px}
+.dm-tg em.fr-lk{cursor:pointer;color:var(--azul)!important;border-color:var(--azul)!important}
 /* ===== INÍCIO ===== */
 .ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#0D47A1 0%,#1565C0 38%,#1E88A8 68%,#2E9D4A 100%);box-shadow:0 10px 24px rgba(13,71,161,.22)}
 .ini-agua{position:absolute;right:-34px;top:-22px;width:190px;height:190px;opacity:.16;filter:brightness(0) invert(1);pointer-events:none}
@@ -989,18 +1002,38 @@ function renderFrotas(reset) {
     }).join('') +
     (lista.length > frLim ? '<button class="btn sec mais" onclick="frLim+=POR_PAGINA;renderFrotas()">VER MAIS (' + (lista.length - frLim) + ')</button>' : '');
 }
+const FRF = { fr: '', modo: 'SAFRA', safra: '', mes: '', dia: '', de: '', ate: '' };
 function detFrota(fr) {
-  const f = D.frotas.find(x => String(x.FROTA) === String(fr)); if (!f) return;
-  const oss = osPorFrota.get(String(fr)) || [];
-  const ab = oss.filter(o => o.SITUACAO === 'ABERTA');
+  fr = String(fr); const f = D.frotas.find(x => String(x.FROTA) === fr) || {};
+  const oss = (osPorFrota.get(fr) || []).slice().sort((a, b) => (b.ENTRADA || '').localeCompare(a.ENTRADA || ''));
+  const ult = (oss[0] && oss[0].ENTRADA || hojeISO()).slice(0, 10);
+  const safras = [...new Set(oss.map(o => o.SAFRA).filter(Boolean))].sort().reverse();
+  Object.assign(FRF, { fr, modo: 'SAFRA', safra: safras[0] || '', mes: ult.slice(0, 7), dia: ult, de: ult.slice(0, 8) + '01', ate: ult });
+  const inf = [['MODELO', f.MODELO], ['FABRICANTE', f.FABRICANTE], ['OPERAÇÃO', f.OPERACAO], ['CLASSE', f.CLASSE], ['PLACA', f.PLACA], ['ANO', f.FABRICACAO], ['PROJETO', f.PROJETO], ['SITUAÇÃO', f.SITUACAO]].filter(x => x[1] != null && x[1] !== '');
   abrirDet('FROTA ' + fr,
-    '<div class="bloco"><div class="campos">' + campo('MODELO', f.MODELO, true) + campo('FABRICANTE', f.FABRICANTE) + campo('SITUAÇÃO', f.SITUACAO) +
-    campo('CLASSE', f.CLASSE) + campo('SUBCLASSE', f.SUBCLASSE) + campo('OPERAÇÃO', f.OPERACAO) + campo('SUBOPERAÇÃO', f.SUBOPERACAO) +
-    campo('AGRUPAMENTO', f.AGRUPAMENTO) + campo('PROJETO', f.PROJETO) + campo('PLACA', f.PLACA) + campo('ANO FABRICAÇÃO', f.FABRICACAO) +
-    campo('CHASSI', f.CHASSI, true) + campo('TANQUE (L)', f.TANQUE) + campo('PROPRIETÁRIO', f.PROPRIETARIO) + '</div></div>' +
-    '<div class="kpis"><div class="kpi"><div class="v">' + oss.length + '</div><div class="t">O.S. NA SAFRA</div></div><div class="kpi"><div class="v verm">' + ab.length + '</div><div class="t">O.S. ABERTAS</div></div></div>' +
-    '<div class="bloco"><h3>ÚLTIMAS O.S. DA FROTA</h3>' + (oss.length ? '' : '<div class="vazio" style="padding:12px">NENHUMA O.S. PARA ESTA FROTA</div>') + '</div>' +
-    oss.slice(0, 15).map(o => cardOS(o)).join(''));
+    '<div class="fr-cab"><div class="fr-n">FROTA ' + esc(fr) + '</div><div class="fr-m">' + esc([f.MODELO, f.FABRICANTE].filter(Boolean).join(' · ') || 'FROTA SEM CADASTRO') + '</div>' +
+      (inf.length ? '<div class="fr-inf">' + inf.map(([r, v]) => '<div><span>' + r + '</span><b>' + esc(v) + '</b></div>').join('') + '</div>' : '') + '</div>' +
+    '<div class="bloco"><h3>ORDENS DE SERVIÇO · DATA DE ABERTURA</h3><div class="chips fr-mod">' +
+      [['SAFRA', 'SAFRA'], ['MES', 'MÊS'], ['DIA', 'DIA'], ['PERS', 'PERSONALIZADO']].map(([k, t]) => '<button class="chip' + (k === 'SAFRA' ? ' ativo' : '') + '" data-m="' + k + '" onclick="frModo(\'' + k + '\')">' + t + '</button>').join('') + '</div>' +
+      '<div class="fr-fil" id="frf-fil"></div><div class="kpis fr-k" id="frf-k"></div></div>' +
+    '<div id="frf-lista"></div>');
+  window.__frSafras = safras; frFil(); frLista();
+}
+function frModo(m) { FRF.modo = m; document.querySelectorAll('.fr-mod .chip').forEach(b => b.classList.toggle('ativo', b.dataset.m === m)); frFil(); frLista(); }
+function frFil() {
+  const e = $('#frf-fil'); if (!e) return; const sf = window.__frSafras || [];
+  e.innerHTML = FRF.modo === 'SAFRA' ? '<select class="busca" id="frf-s" data-titulo="SAFRA" onchange="FRF.safra=this.value;frLista()">' + (sf.length ? sf.map(x => '<option' + (x === FRF.safra ? ' selected' : '') + '>' + esc(x) + '</option>').join('') : '<option value="">SEM SAFRA</option>') + '</select>'
+    : FRF.modo === 'MES' ? '<input class="busca" type="month" value="' + FRF.mes + '" onchange="FRF.mes=this.value;frLista()">'
+    : FRF.modo === 'DIA' ? '<input class="busca" type="date" value="' + FRF.dia + '" onchange="FRF.dia=this.value;frLista()">'
+    : '<div class="fr-per"><label>DE<input class="busca" type="date" value="' + FRF.de + '" onchange="FRF.de=this.value;frLista()"></label><label>ATÉ<input class="busca" type="date" value="' + FRF.ate + '" onchange="FRF.ate=this.value;frLista()"></label></div>';
+}
+function frLista() {
+  const d = o => (o.ENTRADA || '').slice(0, 10);
+  const l = (osPorFrota.get(FRF.fr) || []).filter(o => FRF.modo === 'SAFRA' ? (!FRF.safra || o.SAFRA === FRF.safra) : FRF.modo === 'MES' ? d(o).slice(0, 7) === FRF.mes : FRF.modo === 'DIA' ? d(o) === FRF.dia : (!FRF.de || d(o) >= FRF.de) && (!FRF.ate || d(o) <= FRF.ate))
+    .sort((a, b) => (b.ENTRADA || '').localeCompare(a.ENTRADA || '') || (b.NUM || 0) - (a.NUM || 0));
+  const ab = l.filter(o => o.SITUACAO === 'ABERTA').length;
+  $('#frf-k').innerHTML = '<div class="kpi"><div class="v">' + l.length + '</div><div class="t">O.S. NO PERÍODO</div></div><div class="kpi"><div class="v verm">' + ab + '</div><div class="t">ABERTAS</div></div><div class="kpi"><div class="v verde">' + (l.length - ab) + '</div><div class="t">ENCERRADAS</div></div>';
+  $('#frf-lista').innerHTML = l.length ? l.map(o => cardOS(o)).join('') : '<div class="vazio">NENHUMA O.S. ABERTA NESTE PERÍODO</div>';
 }
 
 /* ================= APONTAMENTOS ================= */
@@ -1112,7 +1145,7 @@ function detMec(nome, dia, trocar) {
     h += '<div class="dm-it" style="--c:' + CAT[k][1] + '"' + (temOS ? ' onclick="detOS(\'' + esc(a.OS) + '\')"' : '') + '>' +
       '<div class="dm-hr"><b>' + hora(a.INICIO) + '</b><span>' + hora(a.FIM) + '</span></div>' +
       '<div class="dm-cx"><div class="dm-l1"><div class="dm-mt">' + esc(a.MOTIVO || '–') + '</div><div class="dm-du">' + hhmm(a.MIN) + ' H</div></div>' +
-      '<div class="dm-tg"><em class="k' + k + '">' + CAT[k][0] + '</em>' + (a.OS ? '<em>O.S. ' + esc(a.OS) + (temOS ? ' ›' : '') + '</em>' : '') + (a.EQP ? '<em>FROTA ' + esc(a.EQP) + '</em>' : '') + '</div>' +
+      '<div class="dm-tg"><em class="k' + k + '">' + CAT[k][0] + '</em>' + (a.OS ? '<em>O.S. ' + esc(a.OS) + (temOS ? ' ›' : '') + '</em>' : '') + (a.EQP ? '<em class="fr-lk" onclick="event.stopPropagation();detFrota(\'' + esc(a.EQP) + '\')">FROTA ' + esc(a.EQP) + ' ›</em>' : '') + '</div>' +
       (a.OBS && a.OBS !== 'SEM OBSERVAÇÕES' ? '<div class="dm-obs">' + esc(a.OBS) + '</div>' : '') + '</div></div>';
   });
   h += '</div></div>';
@@ -1130,6 +1163,7 @@ function mostrarDet() {
   if (!t) { d.classList.add('oculto'); return; }
   d.innerHTML = '<header class="topo"><button class="voltar" onclick="history.back()">‹</button><h1>' + esc(t.titulo) + '</h1></header><div class="pag">' + t.html + '</div>';
   d.classList.remove('oculto'); d.scrollTop = 0;
+  if ($('#frf-lista')) { document.querySelectorAll('.fr-mod .chip').forEach(b => b.classList.toggle('ativo', b.dataset.m === FRF.modo)); frFil(); frLista(); }
 }
 function abrirDet(titulo, html, trocar) {
   if (trocar && pilha.length) pilha[pilha.length - 1] = { titulo, html };
