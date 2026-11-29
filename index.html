@@ -269,6 +269,7 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .fr-k b{display:block;font-size:24px;line-height:1.1;color:var(--azul)}
 .fr-k .ab b{color:var(--vermelho)} .fr-k .en b{color:var(--verde)}
 .dm-tg em.fr-lk{cursor:pointer;color:var(--azul)!important;border-color:var(--azul)!important}
+.topo-wpp{margin-left:auto;border:0;background:#25D366;border-radius:50%;width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .btn-wpp{width:100%;border:0;border-radius:14px;background:#25D366;color:#fff;font-family:inherit;font-size:14px;font-weight:900;padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin:4px 0 10px;box-shadow:0 4px 12px rgba(37,211,102,.3)}
 .capturando{padding:14px!important;min-height:0!important}.capturando button,.capturando .dia{display:none!important}
 .capCab{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0D47A1;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
@@ -1179,8 +1180,7 @@ function detMec(nome, dia, trocar) {
   const m = new Map(); aps.forEach(a => { const kk = a.MOTIVO || '–', o = m.get(kk) || { min: 0, n: 0, k: catAp(a) }; o.min += a.MIN || 0; o.n++; m.set(kk, o); });
   h += '<div class="bloco"><h3>RESUMO POR ATIVIDADE</h3>' + [...m.entries()].sort((a, b) => b[1].min - a[1].min).map(([kk, o]) =>
     '<div class="dm-ra"><i style="background:' + CAT[o.k][1] + '"></i><div class="n">' + esc(kk) + '</div><div class="h">' + hhmm(o.min) + ' H</div><div class="pc">' + (t ? Math.round(o.min / t * 100) : 0) + '%</div></div>').join('') + '</div>';
-  h += '<button class="btn-wpp" onclick="compartilharMec(\'' + esc(aps[0].NOME || nome) + '\',\'' + esc(aps[0].SETOR || '') + '\',\'' + dia + '\')"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>COMPARTILHAR NO WHATSAPP</button>';
-  abrirDet('JORNADA · ' + nome, h, trocar);
+  abrirDet('JORNADA · ' + nome, h, trocar, "compartilharMec('" + esc(aps[0].NOME || nome) + "','" + esc(aps[0].SETOR || '') + "','" + dia + "')");
 }
 function carregaH2I() { return window.htmlToImage ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = 'html-to-image.js'; s.onload = ok; s.onerror = () => er(new Error('NÃO FOI POSSÍVEL CARREGAR O GERADOR DE IMAGEM')); document.head.appendChild(s); }); }
 async function compartilharMec(nome, setor, dia) {
@@ -1208,13 +1208,13 @@ const pilha = [];
 function mostrarDet() {
   const d = $('#det'), t = pilha[pilha.length - 1];
   if (!t) { d.classList.add('oculto'); return; }
-  d.innerHTML = '<header class="topo"><button class="voltar" onclick="history.back()">‹</button><h1>' + esc(t.titulo) + '</h1></header><div class="pag">' + t.html + '</div>';
+  d.innerHTML = '<header class="topo"><button class="voltar" onclick="history.back()">‹</button><h1>' + esc(t.titulo) + '</h1>' + (t.wpp ? '<button class="topo-wpp" title="COMPARTILHAR NO WHATSAPP" onclick="' + t.wpp + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg></button>' : '') + '</header><div class="pag">' + t.html + '</div>';
   d.classList.remove('oculto'); d.scrollTop = 0;
   if ($('#frf-lista')) { document.querySelectorAll('.fr-mod button').forEach(b => b.classList.toggle('ativo', b.dataset.m === FRF.modo)); frFil(); frLista(); }
 }
-function abrirDet(titulo, html, trocar) {
-  if (trocar && pilha.length) pilha[pilha.length - 1] = { titulo, html };
-  else { pilha.push({ titulo, html }); history.pushState({ det: pilha.length }, ''); }
+function abrirDet(titulo, html, trocar, wpp) {
+  if (trocar && pilha.length) pilha[pilha.length - 1] = { titulo, html, wpp };
+  else { pilha.push({ titulo, html, wpp }); history.pushState({ det: pilha.length }, ''); }
   mostrarDet();
 }
 window.addEventListener('popstate', () => { pilha.pop(); mostrarDet(); });
