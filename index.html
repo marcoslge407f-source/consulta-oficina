@@ -1335,7 +1335,7 @@ function renderMensal() {
     const iso = y + '-' + pad(m) + '-' + pad(d), o = dias.get(iso), ds = new Date(y, m - 1, d).getDay(), fds = ds === 0 || ds === 6;
     const dd = '<span class="dd"><b>' + pad(d) + '</b><small>' + SEM3[ds] + '</small></span>';
     if (o) h += '<div class="mm-l mm-on" onclick="detMec(\'' + esc(mec) + '\',\'' + iso + '\')">' + dd + '<span class="vp">' + hhmm(o.p) + '</span><span class="vi">' + hhmm(o.i) + '</span><span class="vt">' + hhmm(o.p + o.i) + ' ›</span></div>';
-    else h += '<div class="mm-l mm-off' + (fds ? ' fds' : '') + '">' + dd + '<span class="fg">' + (iso > hoje ? '—' : 'FOLGA') + '</span></div>';
+    else h += '<div class="mm-l mm-off' + (fds ? ' fds' : '') + '">' + dd + '<span class="fg">' + '—' + '</span></div>';
   }
   h += '<div class="mm-l mm-tot"><span class="dd"><b>TOTAL</b></span><span class="vp">' + hhmm(P) + '</span><span class="vi">' + hhmm(I) + '</span><span class="vt">' + hhmm(T) + '</span></div></div>';
   box.innerHTML = h;
