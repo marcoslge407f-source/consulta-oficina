@@ -313,6 +313,30 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .ft-tq{display:flex;align-items:center;gap:14px}
 .ft-tq b{font-size:40px;font-weight:900;color:var(--azul-esc);line-height:1}
 .ft-tq span{font-size:10.5px;font-weight:800;color:var(--cinza);line-height:1.3}
+.mm-fil{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.mm-fil select{flex:1;min-width:0;border:0;background:none;font-family:inherit;font-size:14px;font-weight:900;color:var(--texto);padding:8px 0;outline:none;text-align:right}
+.mm-fil .selw{flex:1;min-width:0}
+.mm-mes{display:flex;gap:8px;align-items:stretch}.mm-mes .fr-in{flex:1}
+.mm-mes button{border:0;background:var(--card);border-radius:12px;width:46px;font-size:22px;font-weight:900;color:var(--azul);box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer}
+.mm-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:4px solid var(--azul)}
+.mm-nm{font-size:16px;font-weight:900;line-height:1.2}.mm-st{font-size:11px;font-weight:800;color:var(--cinza);margin-top:3px}
+.mm-pd{flex:0 0 auto;text-align:center;border:1.5px solid currentColor;border-radius:12px;padding:6px 10px;background:var(--fundo)}
+.mm-pd span{display:block;font-size:8.5px;font-weight:900}.mm-pd b{display:block;font-size:20px;font-weight:900;line-height:1.1}.mm-pd i{display:block;font-style:normal;font-size:8.5px;font-weight:900}
+.mm-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.mm-k div{background:var(--card);border-radius:12px;padding:9px 4px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:3px solid var(--linha);min-width:0}
+.mm-k span{display:block;font-size:8px;font-weight:900;color:var(--cinza);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-k b{display:block;font-size:16px;font-weight:900;margin-top:3px}
+.mm-k small{display:block;font-size:7.5px;font-weight:800;color:var(--cinza);margin-top:2px}
+.mm-k .p{border-top-color:#2E9D4A}.mm-k .p b{color:#1B7A35}.mm-k .i{border-top-color:#D32F2F}.mm-k .i b{color:#C62828}.mm-k .t{border-top-color:#0D47A1}.mm-k .t b{color:#0D47A1}.mm-k .d{border-top-color:#F2A900}
+.mm-tab{padding:8px 12px}
+.mm-l{display:grid;grid-template-columns:62px 1fr 1fr 1fr;align-items:center;gap:6px;padding:8px 2px;border-bottom:1px solid var(--linha);font-size:13px;font-weight:900;text-align:center}
+.mm-l .dd{display:flex;align-items:baseline;gap:5px;text-align:left}.mm-l .dd b{font-size:14px}.mm-l .dd small{font-size:9.5px;font-weight:800;color:var(--cinza)}
+.mm-h{font-size:9.5px;color:var(--cinza);letter-spacing:.3px;padding-top:4px}.mm-h span:first-child{text-align:left}
+.mm-on{cursor:pointer}.mm-on:active{background:var(--fundo)}
+.mm-l .vp{color:#1B7A35}.mm-l .vi{color:#C62828}.mm-l .vt{color:var(--azul-esc)}
+.mm-off .fg{grid-column:2/5;font-size:10.5px;font-weight:800;color:var(--cinza);letter-spacing:1px}
+.mm-off{opacity:.75}.mm-off.fds .dd small{color:#C62828}
+.mm-tot{border-bottom:0;border-top:2px solid var(--texto);margin-top:2px;font-size:14px}
 /* ===== INÍCIO ===== */
 .ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:#0D47A1;box-shadow:0 10px 24px rgba(13,71,161,.22)}
 .ini-agua{position:absolute;right:-34px;top:-22px;width:190px;height:190px;opacity:.16;filter:brightness(0) invert(1);pointer-events:none}
@@ -653,6 +677,14 @@ html.escuro .ap .obs{background:#0F1720}
     <div id="ap-lista"></div>
   </section>
 
+  <section class="pag oculto" id="p-mensal">
+    <div class="mm-fil">
+      <label class="fr-in"><span>MECÂNICO</span><select id="mm-mec" data-titulo="MECÂNICO" onchange="renderMensal()"></select></label>
+      <div class="mm-mes"><button onclick="mudaMes(-1)">‹</button><label class="fr-in"><span>MÊS</span><input type="month" id="mm-mes" onchange="renderMensal()"></label><button onclick="mudaMes(1)">›</button></div>
+    </div>
+    <div id="mm-res"></div>
+  </section>
+
   <section class="oculto" id="p-mec"><iframe id="fmec" allow="web-share; clipboard-write" title="APONTAR JORNADA" style="border:0;position:fixed;left:0;right:0;margin:0 auto;max-width:560px;width:100%;display:block;z-index:4"></iframe></section>
 
   <nav class="nav"><div class="in">
@@ -660,6 +692,7 @@ html.escuro .ap .obs{background:#0F1720}
     <button data-p="os" onclick="ir('os')"><svg viewBox="0 0 24 24" fill="none" stroke="#6B7785" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>O.S.</button>
     <button data-p="frotas" onclick="ir('frotas')"><svg viewBox="0 0 24 24" fill="none" stroke="#6B7785" stroke-width="2"><path d="M2 16V8h11v8M13 11h4l4 4v1h-8"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>FROTAS</button>
     <button data-p="apont" onclick="ir('apont')"><svg viewBox="0 0 24 24" fill="none" stroke="#6B7785" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>MECÂNICOS</button>
+    <button data-p="mensal" onclick="ir('mensal')"><svg viewBox="0 0 24 24" fill="none" stroke="#6B7785" stroke-width="2"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.2h2M11 17.2h2"/></svg>MENSAL</button>
     <button class="so-mec" data-p="mec" onclick="ir('mec')"><svg viewBox="0 0 24 24" fill="none" stroke="#6B7785" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>APONTAMENTOS</button>
   </div></nav>
 </div>
@@ -904,11 +937,12 @@ function versaoApp() {
 let pagAtual = 'inicio';
 function ir(p) {
   pagAtual = p;
-  ['inicio','os','frotas','apont','mec'].forEach(x => $('#p-' + x).classList.toggle('oculto', x !== p));
+  ['inicio','os','frotas','apont','mensal','mec'].forEach(x => $('#p-' + x).classList.toggle('oculto', x !== p));
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('ativo', b.dataset.p === p));
-  $('#titulo').textContent = { inicio: 'CONSULTA OFICINA', os: 'ORDENS DE SERVIÇO', frotas: 'FROTAS', apont: 'MECÂNICOS', mec: 'APONTAMENTOS' }[p];
+  $('#titulo').textContent = { inicio: 'CONSULTA OFICINA', os: 'ORDENS DE SERVIÇO', frotas: 'FROTAS', apont: 'MECÂNICOS', mensal: 'MECÂNICOS MENSAL', mec: 'APONTAMENTOS' }[p];
   window.scrollTo(0, 0);
   if (p === 'mec') ajustaMec();
+  if (p === 'mensal') renderMensal();
 }
 function ajustaMec() {
   const f = $('#fmec');
@@ -928,7 +962,7 @@ function irOS(f) {
 function setChip(v) { document.querySelectorAll('#os-sit .chip').forEach(c => c.classList.toggle('ativo', c.dataset.v === v)); }
 document.querySelectorAll('#os-sit .chip').forEach(c => c.onclick = () => { setChip(c.dataset.v); renderOS(true); });
 
-function atualizarTudo() { preencherFiltros(); renderInicio(); renderOS(true); renderFrotas(true); renderApont(); }
+function atualizarTudo() { preencherFiltros(); renderInicio(); renderOS(true); renderFrotas(true); renderApont(); renderMensal(); }
 
 function opcoes(sel, valores, todos) {
   const atual = sel.value;
@@ -1274,6 +1308,37 @@ async function compartilharMec(nome, setor, dia) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'), 600);
   } catch (e) { fim(); alert(e.message || 'ERRO AO GERAR A IMAGEM'); }
+}
+
+/* ================= MECÂNICOS · MENSAL ================= */
+const MESES = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+const SEM3 = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+const prodAp = a => a.STATUS === 'PRODUTIVO' || /REFEI/.test(a.MOTIVO || '');
+function mudaMes(n) { const i = $('#mm-mes'); if (!i.value) return; const [y, m] = i.value.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); i.value = d.getFullYear() + '-' + pad(d.getMonth() + 1); renderMensal(); }
+function renderMensal() {
+  const sel = $('#mm-mec'), box = $('#mm-res'); if (!sel || !box) return;
+  const nomes = unicos(D.apontamentos, 'ABREV');
+  const atual = sel.value; sel.innerHTML = nomes.map(n => '<option>' + esc(n) + '</option>').join(''); if (nomes.includes(atual)) sel.value = atual;
+  if (!$('#mm-mes').value) { const u = (D.apontamentos.map(a => a.DATA).filter(Boolean).sort().pop() || hojeISO()); $('#mm-mes').value = u.slice(0, 7); }
+  if (!nomes.length) { box.innerHTML = '<div class="vazio">AINDA NÃO HÁ APONTAMENTOS PUBLICADOS</div>'; return; }
+  const mec = sel.value, mes = $('#mm-mes').value, [y, m] = mes.split('-').map(Number), nd = new Date(y, m, 0).getDate();
+  const aps = D.apontamentos.filter(a => a.ABREV === mec && (a.DATA || '').slice(0, 7) === mes);
+  const dias = new Map(); aps.forEach(a => { const o = dias.get(a.DATA) || { p: 0, i: 0 }; o[prodAp(a) ? 'p' : 'i'] += a.MIN || 0; dias.set(a.DATA, o); });
+  let P = 0, I = 0; dias.forEach(o => { P += o.p; I += o.i; }); const T = P + I, nDias = dias.size, pc = T ? Math.round(P / T * 100) : 0, [fx, fcl] = faixa(pc);
+  const hoje = hojeISO(), info = aps[0] || D.apontamentos.find(a => a.ABREV === mec) || {};
+  let h = '<div class="mm-cab"><div><div class="mm-nm">' + esc(info.NOME || mec) + '</div><div class="mm-st">' + esc(info.SETOR || '') + (info.SETOR ? ' · ' : '') + MESES[m - 1] + ' DE ' + y + '</div></div>' +
+    '<div class="dm-pd ' + fcl + ' mm-pd"><span>PRODUTIVIDADE</span><b>' + (T ? pc + '%' : '–') + '</b><i>' + (T ? fx : '') + '</i></div></div>' +
+    '<div class="mm-k"><div class="p"><span>PRODUTIVO</span><b>' + hhmm(P) + '</b></div><div class="i"><span>IMPRODUTIVO</span><b>' + hhmm(I) + '</b></div><div class="t"><span>TOTAL</span><b>' + hhmm(T) + '</b></div>' +
+    '<div class="d"><span>DIAS APONTADOS</span><b>' + nDias + '</b><small>MÉDIA ' + (nDias ? hhmm(Math.round(T / nDias)) : '0:00') + ' H/DIA</small></div></div>';
+  h += '<div class="bloco mm-tab"><div class="mm-l mm-h"><span>DIA</span><span>PRODUTIVO</span><span>IMPRODUTIVO</span><span>TOTAL</span></div>';
+  for (let d = 1; d <= nd; d++) {
+    const iso = y + '-' + pad(m) + '-' + pad(d), o = dias.get(iso), ds = new Date(y, m - 1, d).getDay(), fds = ds === 0 || ds === 6;
+    const dd = '<span class="dd"><b>' + pad(d) + '</b><small>' + SEM3[ds] + '</small></span>';
+    if (o) h += '<div class="mm-l mm-on" onclick="detMec(\'' + esc(mec) + '\',\'' + iso + '\')">' + dd + '<span class="vp">' + hhmm(o.p) + '</span><span class="vi">' + hhmm(o.i) + '</span><span class="vt">' + hhmm(o.p + o.i) + ' ›</span></div>';
+    else h += '<div class="mm-l mm-off' + (fds ? ' fds' : '') + '">' + dd + '<span class="fg">' + (iso > hoje ? '—' : 'FOLGA') + '</span></div>';
+  }
+  h += '<div class="mm-l mm-tot"><span class="dd"><b>TOTAL</b></span><span class="vp">' + hhmm(P) + '</span><span class="vi">' + hhmm(I) + '</span><span class="vt">' + hhmm(T) + '</span></div></div>';
+  box.innerHTML = h;
 }
 
 /* ================= DETALHE (tela cheia) ================= */
