@@ -337,6 +337,17 @@ select.busca{padding:11px 10px;font-size:12.5px;font-weight:700;appearance:none;
 .mm-off .fg{grid-column:2/5;font-size:10.5px;font-weight:800;color:var(--cinza);letter-spacing:1px}
 .mm-off{opacity:.75}.mm-off.fds .dd small{color:#C62828}
 .mm-tot{border-bottom:0;border-top:2px solid var(--texto);margin-top:2px;font-size:14px}
+.sino{position:relative;width:34px;height:34px;padding:0!important;display:flex;align-items:center;justify-content:center}
+.sino i{position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;border-radius:10px;background:#E53935;color:#fff;font-style:normal;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #0D47A1;line-height:1}
+.sino.tem svg{animation:balanca 1.6s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes balanca{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(16deg)}20%{transform:rotate(-14deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-6deg)}}
+.alerta-j{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:60;width:calc(100% - 24px);max-width:520px;background:#fff;color:#1C2733;border-radius:16px;padding:12px 40px 12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.25);border-left:6px solid #E53935;cursor:pointer;animation:desce .3s ease}
+@keyframes desce{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+.alerta-j b{display:block;font-size:13px;font-weight:900;color:#C62828}
+.alerta-j span{display:block;font-size:12px;font-weight:800;margin-top:3px}
+.alerta-j small{display:block;font-size:10px;font-weight:800;color:#6B7785;margin-top:4px}
+.alerta-j button{position:absolute;top:8px;right:8px;border:0;background:#F4F7FA;border-radius:50%;width:26px;height:26px;font-weight:900;color:#6B7785;cursor:pointer}
+.ini-an{position:relative}.ini-an.tem::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#E53935;color:#fff;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--fundo)}
 /* ===== INÍCIO ===== */
 .ini-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:#0D47A1;box-shadow:0 10px 24px rgba(13,71,161,.22)}
 .ini-agua{position:absolute;right:-34px;top:-22px;width:190px;height:190px;opacity:.16;filter:brightness(0) invert(1);pointer-events:none}
@@ -579,7 +590,7 @@ html.escuro .ap .obs{background:#0F1720}
   <header class="topo">
     <div class="l1">
       <div><h1 id="titulo">CONSULTA OFICINA</h1><div class="sub">USINA GRANELLI · PCM AUTOMOTIVO</div></div>
-      <div class="acoes-topo"><button class="sync tema" id="tema" onclick="alternarTema()" aria-label="CLARO OU ESCURO"></button><button class="sync" id="sync" onclick="sincronizar(true)">ATUALIZANDO…</button></div>
+      <div class="acoes-topo"><button class="sync tema sino oculto" id="sino" onclick="abrirSino()" aria-label="JORNADAS AGUARDANDO APROVAÇÃO"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="sino-n" class="oculto">0</i></button><button class="sync tema" id="tema" onclick="alternarTema()" aria-label="CLARO OU ESCURO"></button><button class="sync" id="sync" onclick="sincronizar(true)">ATUALIZANDO…</button></div>
     </div>
   </header>
 
@@ -699,6 +710,7 @@ html.escuro .ap .obs{background:#0F1720}
 
 <div class="det oculto" id="det"></div>
 
+<div id="alerta-j" class="alerta-j oculto" onclick="abrirSino()"></div>
 <!-- ===================== ÁREA DO ANALISTA ===================== -->
 <div id="analista" class="oculto">
   <div class="capa-faixa"></div>
@@ -712,6 +724,7 @@ html.escuro .ap .obs{background:#0F1720}
         <div class="s2">ÁREA DO ANALISTA</div>
       </div>
       <div class="an-acoes" id="an-acoes">
+        <button class="btn sec oculto" id="an-push-btn" onclick="ativarPush()">🔔 AVISOS NO CELULAR</button>
         <button class="btn sec oculto" id="an-senha-btn" onclick="abrirTrocaSenha()">TROCAR SENHA</button>
         <button class="btn sec" onclick="sairAnalista()">VOLTAR AO APP</button>
       </div>
@@ -922,6 +935,79 @@ async function sincronizar(manual) {
   }
   sincronizando = false; renderInicio();
 }
+
+/* ================= SININHO E AVISOS (analista) ================= */
+const FN_PUSH = SB_URL + '/functions/v1/push-jornada';
+const dispAn = () => { try { return localStorage.getItem('an_disp') || ''; } catch (e) { return ''; } };
+async function registrarDispositivo(senha) {
+  if (dispAn()) { verificarAlertas(true); return; }
+  try { const t = await rpc('an_dispositivo', { p_senha: senha, p_agente: navigator.userAgent }); localStorage.setItem('an_disp', t); verificarAlertas(true); } catch (e) {}
+}
+let ALERTA_EM = false;
+async function verificarAlertas(silencioso) {
+  const t = dispAn(); if (!t || ALERTA_EM) return; ALERTA_EM = true;
+  try {
+    const r = await rpc('an_alertas', { p_token: t }); const n = r.pendentes || 0;
+    $('#sino').classList.remove('oculto');
+    const b = $('#sino-n'); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('oculto', !n); $('#sino').classList.toggle('tem', !!n);
+    const ia = $('.ini-an'); if (ia) { ia.dataset.n = n; ia.classList.toggle('tem', !!n); }
+    if ('setAppBadge' in navigator) { try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {} }
+    let vistos; try { vistos = JSON.parse(localStorage.getItem('an_vistos') || 'null'); } catch (e) { vistos = null; }
+    const ids = (r.ultimas || []).map(x => x.id);
+    if (vistos && !silencioso) {
+      const novas = (r.ultimas || []).filter(x => !vistos.includes(x.id) && !x.copiado_por);
+      if (novas.length) mostrarAlertaJ(novas, n);
+    }
+    localStorage.setItem('an_vistos', JSON.stringify([...new Set([...(vistos || []), ...ids])].slice(-300)));
+  } catch (e) {
+    if ((e.message || '').includes('DISPOSITIVO_INVALIDO')) { localStorage.removeItem('an_disp'); $('#sino').classList.add('oculto'); }
+  } finally { ALERTA_EM = false; }
+}
+function mostrarAlertaJ(novas, n) {
+  const a = $('#alerta-j'), x = novas[0];
+  a.innerHTML = '<b>🔔 ' + (novas.length > 1 ? novas.length + ' NOVAS JORNADAS ENCERRADAS' : 'NOVA JORNADA ENCERRADA') + '</b><span>' +
+    esc(novas.slice(0, 3).map(j => j.nome + ' · ' + dataBR(j.data)).join('  |  ')) + '</span><small>' + n + ' AGUARDANDO APROVAÇÃO · TOQUE PARA VER</small><button onclick="event.stopPropagation();this.parentNode.classList.add(\'oculto\')">✕</button>';
+  a.classList.remove('oculto'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.add('oculto'), 12000);
+  try { navigator.vibrate && navigator.vibrate([180, 90, 180]); } catch (e) {}
+  try { const c = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.18].forEach((d, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = i ? 1046 : 784; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(0.18, c.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + d + 0.25); o.start(c.currentTime + d); o.stop(c.currentTime + d + 0.26); }); } catch (e) {}
+}
+function abrirSino() {
+  $('#alerta-j').classList.add('oculto');
+  try { sessionStorage.setItem('anAba', 'aponts'); } catch (e) {}
+  if (location.hash === '#analista') { if (senhaAn) anAba('aponts'); } else location.hash = '#analista';
+}
+setInterval(() => { if (document.visibilityState === 'visible') verificarAlertas(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verificarAlertas(); });
+window.addEventListener('focus', () => verificarAlertas());
+setTimeout(() => verificarAlertas(true), 1500);
+
+/* notificação no celular com o app fechado (Web Push) */
+const pushPossivel = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u8 = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function ativarPush() {
+  const btn = $('#an-push-btn');
+  if (!pushPossivel()) return alert('ESTE APARELHO NÃO RECEBE NOTIFICAÇÕES. NO IPHONE, INSTALE O APP NA TELA DE INÍCIO E ABRA POR ELE.');
+  if (!dispAn()) await registrarDispositivo(senhaAn);
+  if (!dispAn()) return alert('SEM CONEXÃO. TENTE DE NOVO COM INTERNET.');
+  try {
+    btn.disabled = true; btn.textContent = 'ATIVANDO…';
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('PERMISSÃO NEGADA. LIBERE AS NOTIFICAÇÕES DO APP NAS CONFIGURAÇÕES DO CELULAR.');
+    let pub = await rpc('an_vapid', {});
+    if (!pub) pub = (await fetch(FN_PUSH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'init' }) }).then(r => r.json())).publica;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u8(pub) });
+    await rpc('an_push_registrar', { p_token: dispAn(), p_sub: sub.toJSON() });
+    const t = await fetch(FN_PUSH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'teste', token: dispAn() }) }).then(r => r.json());
+    if (!t.ok) throw new Error('NÃO FOI POSSÍVEL ENVIAR O TESTE. TENTE DE NOVO.');
+    localStorage.setItem('an_push', '1');
+    alert('PRONTO! AVISOS ATIVADOS NESTE CELULAR. VOCÊ VAI RECEBER UMA NOTIFICAÇÃO DE TESTE AGORA.');
+  } catch (e) { alert(e.message || 'ERRO AO ATIVAR'); }
+  finally { btn.disabled = false; atualizaBtnPush(); }
+}
+function atualizaBtnPush() { const b = $('#an-push-btn'); if (b) b.textContent = localStorage.getItem('an_push') ? '🔔 AVISOS ATIVOS · TESTAR' : '🔔 AVISOS NO CELULAR'; }
+atualizaBtnPush();
 
 /* horário da última versão publicada do aplicativo (lido do próprio site) */
 function mostraVer(iso) { const e = $('#ini-ver'); if (!e || !iso) return; const d = new Date(iso); if (isNaN(d)) return;
@@ -1558,10 +1644,11 @@ async function entrarAnalista() {
     const ok = await rpc('consulta_login', { p_senha: s });
     if (!ok) { $('#an-msg').textContent = 'SENHA INCORRETA'; return; }
     senhaAn = s; sessionStorage.setItem('senhaAn', s); $('#an-pass').value = ''; mostrarPainel();
+    registrarDispositivo(s);
   } catch (e) { $('#an-msg').textContent = 'SEM CONEXÃO COM A INTERNET'; }
 }
 async function mostrarPainel() {
-  $('#an-login').classList.add('oculto'); $('#an-painel').classList.remove('oculto'); $('#an-senha-btn').classList.remove('oculto');
+  $('#an-login').classList.add('oculto'); $('#an-painel').classList.remove('oculto'); $('#an-senha-btn').classList.remove('oculto'); if (pushPossivel()) $('#an-push-btn').classList.remove('oculto'); if (senhaAn && !dispAn()) registrarDispositivo(senhaAn);
   if (['aponts', 'digit', 'banco'].includes(sessionStorage.getItem('anAba'))) anAba(sessionStorage.getItem('anAba'));
   try {
     const metas = await sb('consulta_meta?select=*'); META_AN = metas;

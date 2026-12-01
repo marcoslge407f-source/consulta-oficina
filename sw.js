@@ -1,5 +1,5 @@
 // SERVICE WORKER - CONSULTA OFICINA (funciona sem internet)
-const CACHE = 'consulta-oficina-v9';
+const CACHE = 'consulta-oficina-v10';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './mecanico.html', './html-to-image.js'];
 
 self.addEventListener('install', e => {
@@ -21,4 +21,22 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
+});
+
+// ===== AVISOS (notificação com o app fechado) =====
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'CONSULTA OFICINA', body: e.data ? e.data.text() : '' }; }
+  const titulo = d.title || 'CONSULTA OFICINA';
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(titulo, { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'aviso', renotify: true, vibrate: [180, 90, 180], data: { url: d.url || './#analista' } }),
+    (d.n && self.navigator && 'setAppBadge' in self.navigator) ? self.navigator.setAppBadge(d.n).catch(() => {}) : Promise.resolve()
+  ]));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const alvo = new URL((e.notification.data && e.notification.data.url) || './#analista', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if (c.url.startsWith(self.registration.scope)) { c.focus(); return c.navigate ? c.navigate(alvo) : null; }
+    return self.clients.openWindow(alvo);
+  }));
 });
