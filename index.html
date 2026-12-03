@@ -939,9 +939,11 @@ async function sincronizar(manual) {
 /* ================= SININHO E AVISOS (analista) ================= */
 const FN_PUSH = SB_URL + '/functions/v1/push-jornada';
 const dispAn = () => { try { return localStorage.getItem('an_disp') || ''; } catch (e) { return ''; } };
+let REG_DISP = null;
 async function registrarDispositivo(senha) {
   if (dispAn()) { verificarAlertas(true); return; }
-  try { const t = await rpc('an_dispositivo', { p_senha: senha, p_agente: navigator.userAgent }); localStorage.setItem('an_disp', t); verificarAlertas(true); } catch (e) {}
+  if (REG_DISP) return REG_DISP;
+  return REG_DISP = (async () => { try { const t = await rpc('an_dispositivo', { p_senha: senha, p_agente: navigator.userAgent }); localStorage.setItem('an_disp', t); verificarAlertas(true); } catch (e) {} finally { REG_DISP = null; } })();
 }
 let ALERTA_EM = false;
 async function verificarAlertas(silencioso) {
